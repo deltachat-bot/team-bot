@@ -14,7 +14,7 @@ from team_bot.util import (
     parse_new_command_args,
 )
 
-TIMEOUT = 40
+TIMEOUT = 60
 
 
 def non_device_chats(account):

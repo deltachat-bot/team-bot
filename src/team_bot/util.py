@@ -144,7 +144,9 @@ def find_original_message(sent_message: Message, account: Account) -> (Chat, Mes
         except IndexError:
             continue  # not a (valid) /new_message command
         outside_chat = get_outside_chat(relay_group)
-        outside_contacts = set(c.get_snapshot().address for c in outside_chat.get_contacts())
+        # Group chats list the bot itself as a member, 1:1 chats do not.
+        own_addr = account.self_contact.get_snapshot().address
+        outside_contacts = set(c.get_snapshot().address for c in outside_chat.get_contacts()) - {own_addr}
         if outside_contacts != set(recipients):
             continue
         if crew_msg.text.startswith("/new_message"):

@@ -229,9 +229,6 @@ def start_chat(
         contact = ac.get_contact_by_addr(rec)
         if not contact:
             log.error(f"Couldn't find valid PGP contact for {rec}")
-            if ac.get_config("is_chatmail") == "1":
-                failed_contacts.append(f"{rec}: no encryption available, use /add_contact first")
-                continue
             try:
                 contact = ac.create_contact(rec)
             except JsonRpcError as e:

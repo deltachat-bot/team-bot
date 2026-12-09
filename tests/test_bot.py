@@ -499,43 +499,21 @@ def test_change_avatar(crew, bot, crew_member, log, avatar_filename):
 
 
 @pytest.mark.timeout(TIMEOUT)
-def test_new_message_errors(crew, bot, crew_member, log, tmpdir):
+def test_new_message_errors(crew, bot, crew_member, log):
     log.step("Send /new_message command")
     rec = "alice@example.org"
     new_message_command = f"/new_message {rec} This_Message_will_fail test"
-    first_command = crew.chat.send_text(new_message_command)
+    command = crew.chat.send_text(new_message_command)
 
     log.step("Let bot receive and process it")
     bot._process_events(until_event=EventType.INCOMING_MSG)
     assert new_message_command in [msg.get_snapshot().text for msg in bot.account.get_chatlist()[0].get_messages()]
 
-    log.step("User receives error message")
-    error_msg = crew_member.wait_for_incoming_msg().get_snapshot()
-    assert error_msg.text == f"failed to create contacts for {rec}: no encryption available, use /add_contact first"
-
-    log.step("User sends /add_contact")
-    vcf_file = tmpdir / "alice.vcf"
-    with open(vcf_file, "w") as f:
-        f.write(ALICE_VCARD)
-    crew.chat.send_message(text="/add_contact", file=str(vcf_file))
-    log.step("Bot process /add_contact command")
-    bot._process_events(until_event=EventType.INCOMING_MSG)
-    log.step("User receives confirmation")
-    bot_reply = crew_member.wait_for_incoming_msg().get_snapshot()
-    assert bot_reply.text == "Contact imported. You can now write them with: /new_message alice@example.org"
-
-    log.step("Try /new_message command again")
-    second_command = crew.chat.send_text(new_message_command)
-    log.step("Let bot receive and process it")
-    command_event = bot._process_events(until_event=EventType.INCOMING_MSG)
-    bot_command = bot.account.get_message_by_id(command_event.msg_id).get_snapshot()
-    assert bot_command.text == new_message_command
-
     log.step("User receives confirmation")
     relay_group_init = crew_member.wait_for_incoming_msg().get_snapshot()
-    assert relay_group_init.text == "We sent a message to test (alice@example.org).\n\nThis was our first message:"
+    assert relay_group_init.text == "We sent a message to alice@example.org.\n\nThis was our first message:"
     own_msg = crew_member.wait_for_incoming_msg().get_snapshot()
-    assert own_msg.text == "This Message will fail test"
+    assert own_msg.text == "test"
     log.step("Bot receives MSG_FAILED")
     success_msg = crew_member.wait_for_incoming_msg().get_snapshot()
     assert "Message successfully sent" in success_msg.text
@@ -543,10 +521,9 @@ def test_new_message_errors(crew, bot, crew_member, log, tmpdir):
     log.step("User receives failure notice")
     error_msg = crew_member.wait_for_incoming_msg().get_snapshot()
     assert "Delivery failed" in error_msg.text
-    assert error_msg.chat == second_command.get_snapshot().chat
+    assert error_msg.chat == command.get_snapshot().chat
     crew_member.wait_for_reactions_changed()
-    assert second_command.get_reactions().reactions[0].emoji == "❌"
-    assert not first_command.get_reactions()
+    assert command.get_reactions().reactions[0].emoji == "❌"
 
 
 @pytest.mark.timeout(TIMEOUT)

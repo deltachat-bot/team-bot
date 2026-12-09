@@ -15,6 +15,12 @@ from team_bot.util import (
 )
 
 TIMEOUT = 40
+
+
+def non_device_chats(account):
+    return [chat for chat in account.get_chatlist() if not chat.get_basic_snapshot().is_device_chat]
+
+
 ALICE_VCARD = """BEGIN:VCARD
 VERSION:4.0
 EMAIL:alice@example.org
@@ -414,7 +420,7 @@ def test_default_outside_help(crew, bot, crew_member, outsider, log):
     assert "I forward messages to the " in outside_help_message.text
 
     log.step("assert no relay group was created")
-    assert len(bot.account.get_chatlist()) == 3
+    assert len(non_device_chats(bot.account)) == 3
     assert len(crew_member.get_chatlist()) == 4
 
 
@@ -466,7 +472,7 @@ def test_changed_outside_help(crew, bot, crew_member, outsider, log):
     assert outside_help_message.text == outside_help_text
 
     log.step("assert no relay group was created")
-    assert len(bot.account.get_chatlist()) == 3
+    assert len(non_device_chats(bot.account)) == 3
     assert len(crew_member.get_chatlist()) == 4
 
 

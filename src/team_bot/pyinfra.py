@@ -108,6 +108,7 @@ def deploy_team_bot(
     systemd.service(
         name=f"{unix_user}: restart team-bot systemd service",
         service="team-bot.service",
+        enabled=True,
         running=True,
         restarted=True,
         user_mode=True,

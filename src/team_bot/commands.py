@@ -300,5 +300,9 @@ def offboard(msg: AttrDict, displayname: str) -> None:
             relay_group = account.get_chat_by_id(mapping[1])
             if ex_member in relay_group.get_contacts():
                 log.info(f"{relay_group.get_full_snapshot().name}: removing {ex_member.get_snapshot().display_name}")
-                relay_group.remove_contact(ex_member)
+                try:
+                    relay_group.remove_contact(ex_member)
+                except JsonRpcError:
+                    log.exception("Failed to remove contact {ex_member.id} from {relay_group.id}")
+                    continue
         return

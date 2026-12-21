@@ -29,7 +29,7 @@ def test_configure_email(email, prev_email, reconfigure, res_email):
         ("s3cr3t", "s3cr3t", False, 6),
     ],
 )
-def test_configure_param(password, prev_pass, reconfigure, res_pass):
+def test_configure_password(password, prev_pass, reconfigure, res_pass):
     result = configure_password(password, prev_pass)
     assert result[0] == reconfigure
     assert len(result[1]) == res_pass

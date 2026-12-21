@@ -19,8 +19,8 @@ def run_bot(
     log: logging.Logger,
     accounts_dir: Optional[str] = None,
     until: Optional[Callable[[AttrDict], bool]] = None,
-    specified_email: Optional[str] = None,
-    specified_password: Optional[str] = None,
+    email: Optional[str] = None,
+    password: Optional[str] = None,
     hooks: Optional[Iterable[Tuple[Callable, Union[type, "EventFilter"]]]] = None,
     **kwargs,
 ) -> str:
@@ -29,8 +29,8 @@ def run_bot(
     :param log: the logger object
     :param accounts_dir: the directory where the account database is stored
     :param until: to stop the bot, make this function return True
-    :param specified_email: the email address of the bot
-    :param specified_password: the password for the email address
+    :param email: the email address the user specified
+    :param password: the email address's password the user specified
     :param hooks: a collection of hooks which the bot will use
     :return the accounts directory
     """
@@ -53,8 +53,8 @@ def run_bot(
         client.logger.debug("Running deltachat core %s", core_version)
 
         if hooks.__name__ == "Setup hooks":
-            email_changed, email = configure_email(specified_email, account.get_config("configured_addr"))
-            pass_changed, password = configure_password(specified_password, account.get_config("mail_pw"))
+            email_changed, email = configure_email(email, account.get_config("configured_addr"))
+            pass_changed, password = configure_password(password, account.get_config("mail_pw"))
             if email_changed or pass_changed:
                 configure_thread = Thread(
                     target=client.configure,

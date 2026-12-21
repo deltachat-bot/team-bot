@@ -67,7 +67,7 @@ def catch_events(event):
 
 
 def configure_email(email: Optional[str], prev_email: Optional[str]) -> (bool, str):
-    """Configure an account with given email and password, generate if necessary.
+    """Decide whether to reconfigure the email address, generate one if necessary.
 
     :param email: the email as passed by the CLI
     :param prev_email: the email as configured already
@@ -89,7 +89,7 @@ def configure_email(email: Optional[str], prev_email: Optional[str]) -> (bool, s
     return reconfigure, email
 
 
-def configure_password(password: Optional[str], prev_pass: Optional[str]) -> (bool, str, str):
+def configure_password(password: Optional[str], prev_pass: Optional[str]) -> (bool, str):
     """Configure an account with given email and password, generate if necessary.
 
     :param password: the password as passed by the CLI

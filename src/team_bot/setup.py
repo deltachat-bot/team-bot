@@ -119,7 +119,7 @@ def configure_proxy(proxy_url: Optional[str], account: Account) -> bool:
     :param account: the Delta Chat account object
     :return: whether to reconfigure the account
     """
-    prev_enabled = True if account.get_config("proxy_enabled") == "1" else False
+    prev_enabled = account.get_config("proxy_enabled") == "1"
     prev_proxy = account.get_config("proxy_url")
     reconfigure = False
     if proxy_url:

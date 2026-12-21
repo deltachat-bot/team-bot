@@ -2,6 +2,7 @@ import logging
 
 from deltachat_rpc_client import EventType, events
 from deltachat_rpc_client._utils import AttrDict
+from deltachat_rpc_client.const import ChatId
 
 from .commands import (
     add_contact,
@@ -45,7 +46,9 @@ def catch_events(event):
 
     :param event: the event object
     """
-    log.debug(event)
+    if hasattr(event, "chat_id"):
+        if not event.chat_id == ChatId.TRASH:
+            log.debug(event)
 
     if event.kind == EventType.MSG_DELIVERED:
         delivered_msg = event.account.get_message_by_id(event.msg_id)
